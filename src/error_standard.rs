@@ -12,6 +12,7 @@ pub enum ErrorKind {
     Conflict,
     ResourceLimit,
     Internal,
+    Arithmetic,
 }
 
 /// Stable metadata exposed by every standardized module error.

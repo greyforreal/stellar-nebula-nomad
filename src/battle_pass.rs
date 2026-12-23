@@ -543,6 +543,9 @@ pub fn init_default_season_rewards(
 /// directly, avoiding a second `require_auth` for the same address in one
 /// invocation (which the Soroban host rejects).
 pub fn init_default_season_rewards_inner(
+    env: &Env,
+    season_id: u64,
+) -> Result<(), BattlePassError> {
     seed_default_season_rewards(env, season_id)
 }
 

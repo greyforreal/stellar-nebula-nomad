@@ -46,6 +46,13 @@ pub struct GuildLevelInfo {
 
 #[derive(Clone, Debug, PartialEq)]
 #[contracttype]
+pub struct AllianceBenefits {
+    pub member_cap: u32,
+    pub territory_discount_bps: i128,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+#[contracttype]
 pub struct GuildBossState {
     pub boss_id: u32,
     pub max_health: u64,
@@ -290,7 +297,13 @@ pub fn leave_alliance(env: &Env, player: Address) -> Result<(), AllianceError> {
         return Err(AllianceError::LeaderMustTransfer);
     }
 
-    remove_member(env, &mut alliance, &player);
+    // Remove member from list
+    if let Some(pos) = alliance.members.iter().position(|m| m == &player) {
+        alliance.members.remove(pos);
+        env.storage()
+            .persistent()
+            .set(&AllianceKey::Alliance(alliance_id), &alliance);
+    }
 
     // Emit event
     env.events().publish(
@@ -402,6 +415,17 @@ pub fn get_alliance_level(env: &Env, alliance_id: u64) -> GuildLevelInfo {
         .persistent()
         .get(&key)
         .unwrap_or(GuildLevelInfo { level: 1, xp: 0 })
+}
+
+/// Calculate alliance benefits based on level
+pub fn get_alliance_benefits(env: &Env, alliance_id: u64) -> AllianceBenefits {
+    let level_info = get_alliance_level(env, alliance_id);
+    let level = level_info.level as i128;
+    
+    AllianceBenefits {
+        member_cap: (10 + level * 5) as u32,
+        territory_discount_bps: (500 + level * 100) as i128,
+    }
 }
 
 pub fn add_alliance_xp(env: &Env, alliance_id: u64, amount: u64) -> Result<u32, AllianceError> {

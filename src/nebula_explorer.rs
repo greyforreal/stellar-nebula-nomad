@@ -2,6 +2,9 @@ use crate::difficulty_curve;
 use crate::rate_limiter;
 use soroban_sdk::{contracttype, symbol_short, Address, Bytes, BytesN, Env, Vec};
 
+// Re-export NebulaLayout from nebula_gen for backwards compatibility
+pub use crate::nebula_gen::NebulaLayout;
+
 pub const GRID_SIZE: u32 = 16;
 pub const TOTAL_CELLS: u32 = GRID_SIZE * GRID_SIZE;
 

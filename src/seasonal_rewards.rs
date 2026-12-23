@@ -121,13 +121,14 @@ pub fn exclusive_content_for(_env: &Env, season_id: u64) -> ExclusiveContent {
     let theme = SeasonTheme::from_season_id(season_id);
     let nebula_type = theme.seasonal_nebula_type();
     let rotation = seasons::rotation_index(season_id);
+    let event_reward_multiplier_bps = theme.event_reward_multiplier_bps();
     ExclusiveContent {
         season_id,
         theme_symbol: theme_symbol(&theme),
         theme,
         nebula_type,
         cosmetic_id: exclusive_cosmetic_id(season_id),
-        event_reward_multiplier_bps: theme.event_reward_multiplier_bps(),
+        event_reward_multiplier_bps,
         // Alternating tracks make the free/premium cosmetic focus rotate too.
         featured_track: if rotation % 2 == 0 {
             PassTier::Free
@@ -276,6 +277,9 @@ impl From<BattlePassError> for SeasonalRewardsError {
             BattlePassError::InvalidTier | BattlePassError::TierOutOfRange => Self::InvalidTier,
             BattlePassError::NoActiveSeason => Self::NoActiveSeason,
             BattlePassError::PremiumRequired => Self::PremiumRequired,
+            BattlePassError::ChallengeNotFound
+            | BattlePassError::ChallengeNotCompleted
+            | BattlePassError::ChallengeNotActive => Self::ChallengeNotFound,
         }
     }
 }
