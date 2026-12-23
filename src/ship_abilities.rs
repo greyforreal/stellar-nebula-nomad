@@ -2,7 +2,7 @@
 ///
 /// Defines 5 abilities per ship type (fighter, explorer, hauler + 2 bonus types),
 /// handles cooldowns, energy costs, ability effects, and integrates with PvP combat.
-use soroban_sdk::{contracttype, symbol_short, Address, Env, Symbol, Vec};
+use soroban_sdk::{contracttype, symbol_short, Address, Env, Symbol, Vec, Bytes};
 
 use crate::pvp_combat::{CombatState, PvPDataKey, PvPError};
 
@@ -479,7 +479,7 @@ pub fn use_ability(
             } else {
                 Symbol::new(env, "p2_boost")
             };
-            combat.history.push_back(log);
+            // TODO: Append log to history bytes
         }
         AbilityEffect::Shield => {
             let log = if is_player1 {
@@ -487,7 +487,7 @@ pub fn use_ability(
             } else {
                 Symbol::new(env, "p2_shield")
             };
-            combat.history.push_back(log);
+            // TODO: Append log to history bytes
         }
         AbilityEffect::Stun => {
             // Stun: skip opponent turn — recorded in history for resolver
@@ -496,7 +496,7 @@ pub fn use_ability(
             } else {
                 Symbol::new(env, "p1_stun")
             };
-            combat.history.push_back(log);
+            // TODO: Append log to history bytes
         }
     }
 

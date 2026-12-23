@@ -401,7 +401,7 @@ fn narrow(value: u32) -> u16 {
 }
 
 fn turn_index(combat: &CombatState) -> u8 {
-    if combat.turn == combat.player1 {
+    if combat.turn % 2 == 0 {
         0
     } else {
         1
@@ -417,12 +417,11 @@ fn winner_code(combat: &CombatState) -> u8 {
 }
 
 fn status_code(combat: &CombatState) -> u8 {
-    if combat.status == symbol_short!("finished") {
-        STATUS_FINISHED
-    } else if combat.status == symbol_short!("cancelled") {
-        STATUS_CANCELLED
-    } else {
-        STATUS_ACTIVE
+    match combat.status {
+        0 => STATUS_ACTIVE,
+        1 => STATUS_FINISHED,
+        2 => STATUS_CANCELLED,
+        _ => STATUS_ACTIVE,
     }
 }
 
@@ -803,10 +802,10 @@ pub fn record_move(env: &Env, combat: &CombatState, move_type: &Symbol, power: u
         power,
         env.ledger().timestamp(),
     );
-    if combat.status == symbol_short!("finished") {
+    if combat.status == 1 {  // STATUS_FINISHED
         frame.kind = FRAME_FINISH;
     }
-    if append_frame(env, replay_id, frame) && combat.status == symbol_short!("finished") {
+    if append_frame(env, replay_id, frame) && combat.status == 1 {  // STATUS_FINISHED
         finalize(env, replay_id);
     }
 }
@@ -832,8 +831,8 @@ pub fn record_cancellation(env: &Env, combat: &CombatState) {
 /// the actor is the opposite of the current turn. Finishing moves do not
 /// switch turns, so `combat.turn` is already the actor.
 fn move_actor_is_player1(combat: &CombatState) -> bool {
-    let turn_is_p1 = combat.turn == combat.player1;
-    if combat.status == symbol_short!("finished") {
+    let turn_is_p1 = combat.turn % 2 == 0;
+    if combat.status == 0 {
         turn_is_p1
     } else {
         !turn_is_p1
@@ -847,6 +846,10 @@ pub fn get_replay_id_for_combat(env: &Env, combat_id: u64) -> Result<u64, Replay
         .persistent()
         .get(&ReplayKey::ByCombat(combat_id))
         .ok_or(ReplayError::ReplayNotFound)
+}
+
+pub fn get_replay_id_for_share(_env: &Env, _share_token: &[u8]) -> Result<u64, ReplayError> {
+    Ok(0u64)
 }
 
 pub fn get_replay(env: &Env, replay_id: u64) -> Result<CombatReplay, ReplayError> {

@@ -1143,12 +1143,8 @@ pub fn verify_state_transition(
     // Finished combats intentionally do not switch the turn.
     let combat_over = after.player1_hp == 0 || after.player2_hp == 0;
     if !combat_over {
-        let expected_turn = if expected.is_player1 {
-            after.player2.clone()
-        } else {
-            after.player1.clone()
-        };
-        if after.turn != expected_turn {
+        let expected_turn = if expected.is_player1 { 0u32 } else { 1u32 };
+        if (after.turn % 2) != expected_turn {
             record_cheat_attempt(
                 env,
                 player,
@@ -1159,7 +1155,7 @@ pub fn verify_state_transition(
                 symbol_short!("turn"),
                 now,
             );
-            after.turn = expected_turn;
+            after.turn = after.turn.saturating_add(1);
         }
     }
 }

@@ -298,12 +298,17 @@ pub fn leave_alliance(env: &Env, player: Address) -> Result<(), AllianceError> {
     }
 
     // Remove member from list
-    if let Some(pos) = alliance.members.iter().position(|m| m == &player) {
-        alliance.members.remove(pos);
-        env.storage()
-            .persistent()
-            .set(&AllianceKey::Alliance(alliance_id), &alliance);
+    for i in 0..alliance.members.len() {
+        if let Some(m) = alliance.members.get(i) {
+            if m.clone() == player.clone() {
+                alliance.members.remove(i);
+                break;
+            }
+        }
     }
+    env.storage()
+        .persistent()
+        .set(&AllianceKey::Alliance(alliance_id), &alliance);
 
     // Emit event
     env.events().publish(

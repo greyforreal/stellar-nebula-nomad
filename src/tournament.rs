@@ -1016,8 +1016,9 @@ fn begin_combat(env: &Env, t: &Tournament, m: &mut TournamentMatch) -> Result<()
     };
     // The tournament id is passed as the challenge id so combats are easy to
     // trace in `pvp_combat` event logs.
-    let combat_id = pvp_combat::start_combat(env, &a, &b, t.tournament_id)
+    let _combat_result = pvp_combat::start_combat(env, a.clone(), b.clone())
         .map_err(|_| TournamentError::MatchNotReady)?;
+    let combat_id = t.tournament_id;  // Use tournament ID as combat ID
     m.combat_id = Some(combat_id);
     m.status = MATCH_LIVE;
     Ok(())

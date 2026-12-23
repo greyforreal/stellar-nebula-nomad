@@ -1,6 +1,4 @@
-//! PvP Combat system including ELO rating, matchmaking, and combat state management.
-
-use soroban_sdk::{contracttype, contracterror, Env, Symbol, Address, Vec, Bytes};
+use soroban_sdk::{contracttype, contracterror, Env, Symbol, Address, Vec, Bytes, BytesN};
 
 // Error type
 #[contracterror]
@@ -37,6 +35,7 @@ pub const COMBAT_TIMEOUT: u64 = 3600; // 1 hour
 #[contracttype]
 pub struct CombatState {
     pub id: u64,
+    pub combat_id: u64,
     pub player1: Address,
     pub player2: Address,
     pub player1_hp: u32,
@@ -45,7 +44,9 @@ pub struct CombatState {
     pub player2_energy: u32,
     pub turn: u32,
     pub winner: Option<Address>,
-    pub history: Vec<u8>,
+    pub history: Bytes,
+    pub status: i32,
+    pub started_at: u64,
 }
 
 #[derive(Clone, Debug)]
@@ -60,7 +61,7 @@ pub struct CombatStats {
 #[derive(Clone, Debug)]
 #[contracttype]
 pub struct CombatMove {
-    pub move_type: u8,
+    pub move_type: i32,
     pub power: u32,
 }
 
@@ -79,7 +80,7 @@ pub struct CombatHistory {
     pub combat_id: u64,
     pub timestamp: u64,
     pub opponent: Address,
-    pub result: u8, // 0 = loss, 1 = win, 2 = draw
+    pub result: i32, // 0 = loss, 1 = win, 2 = draw
 }
 
 #[derive(Clone, Debug)]

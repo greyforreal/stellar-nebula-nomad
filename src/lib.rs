@@ -441,7 +441,7 @@ pub use anomaly_classifier::{
     AnomalyError, ClassificationRecord,
 };
 pub use audit_logger::{
-    generate_audit_report, get_audit_count, get_audit_retention, get_retained_audit_count,
+    generate_audit_report, get_audit_retention, get_retained_audit_count,
     log_access_attempt, log_admin_action, log_audit_event, log_config_change,
     log_critical_operation, log_security_event, oldest_audit_id, prune_audit_logs,
     query_audit_logs, set_audit_retention, AuditEntry, AuditLoggerError, AuditReport,
